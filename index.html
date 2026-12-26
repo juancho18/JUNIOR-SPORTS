@@ -288,6 +288,152 @@
       color: var(--muted);
     }
 
+    .events-section {
+      display: none;
+    }
+
+    .events-section.open {
+      display: block;
+    }
+
+    .events-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .events-title {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .events-subtitle {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+
+    .event-filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .event-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .event-meta,
+    .event-teams,
+    .event-signals {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .event-meta {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .event-info {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .event-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .event-status.live {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .event-status.upcoming {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .event-status.finished {
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    .event-teams {
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .event-team {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .event-team:last-child {
+      text-align: right;
+    }
+
+    .event-vs {
+      color: var(--accent);
+      font-size: 0.72rem;
+    }
+
+    .event-signals {
+      flex-wrap: wrap;
+    }
+
+    .signal-btn {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sync-badge {
+      color: var(--muted);
+      font-size: 0.72rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
     @media (max-width: 600px) {
       header { padding: 12px 14px; }
       .categories { padding: 10px 14px; }
@@ -316,11 +462,33 @@
   <nav class="categories" id="categories" aria-label="Regiones"></nav>
 
   <main>
-    <div class="status-bar">
-      <span id="countText">Cargando canales...</span>
-      <span id="sourceText">Lista local integrada</span>
+    <div id="channelsSection">
+      <div class="status-bar">
+        <span id="countText">Cargando canales...</span>
+        <span id="sourceText">Lista local integrada</span>
+      </div>
+      <div class="grid" id="grid"></div>
     </div>
-    <div class="grid" id="grid"></div>
+
+    <div id="eventsSection" class="events-section">
+      <div class="events-head">
+        <div>
+          <div class="events-title">Deportes en vivo</div>
+          <div class="events-subtitle">Próximamente, en vivo y finalizado</div>
+        </div>
+        <div class="event-signals">
+          <span class="sync-badge" id="eventsSyncBadge">Cargando eventos...</span>
+          <button class="btn" id="syncEventsBtn" title="Actualizar eventos.json">↻ Actualizar</button>
+        </div>
+      </div>
+      <div class="event-filters" id="eventFilters">
+        <button class="cat-btn active" data-event-filter="todos">Todos</button>
+        <button class="cat-btn" data-event-filter="proximamente">Próximamente</button>
+        <button class="cat-btn" data-event-filter="envivo">En vivo</button>
+        <button class="cat-btn" data-event-filter="finalizado">Finalizado</button>
+      </div>
+      <div class="event-grid" id="eventsGrid"></div>
+    </div>
   </main>
 
   <div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true">
@@ -364,6 +532,7 @@
     })();
 
     const REMOTE_URL = "https://tvf90.com/status.json";
+    const EVENTS_URL = "./eventos.json";
     const LAST_CHANNEL_KEY = "junior_sports_last_channel";
 
     const FALLBACK_DATA = {
@@ -503,6 +672,9 @@
     let activeRegion = "TODOS";
     let filteredList = [];
     let currentIndex = -1;
+    let eventData = [];
+    let activeEventFilter = "todos";
+    let playbackMode = "channel";
 
     const categoriesEl = document.getElementById("categories");
     const gridEl = document.getElementById("grid");
@@ -521,6 +693,12 @@
     const prevChBtn = document.getElementById("prevChBtn");
     const nextChBtn = document.getElementById("nextChBtn");
     const fsBtn = document.getElementById("fsBtn");
+    const channelsSection = document.getElementById("channelsSection");
+    const eventsSection = document.getElementById("eventsSection");
+    const eventsGrid = document.getElementById("eventsGrid");
+    const eventsSyncBadge = document.getElementById("eventsSyncBadge");
+    const syncEventsBtn = document.getElementById("syncEventsBtn");
+    const eventFilters = document.getElementById("eventFilters");
 
     function buildFlatList() {
       const list = [];
@@ -551,7 +729,7 @@
     }
 
     function renderCategories() {
-      const regions = ["TODOS", ...Object.keys(rawData)];
+      const regions = ["TODOS", "EVENTOS", ...Object.keys(rawData)];
       categoriesEl.innerHTML = "";
       regions.forEach(region => {
         const btn = document.createElement("button");
@@ -567,6 +745,15 @@
     }
 
     function renderGrid() {
+      if (activeRegion === "EVENTOS") {
+        channelsSection.style.display = "none";
+        eventsSection.classList.add("open");
+        renderEvents();
+        return;
+      }
+
+      channelsSection.style.display = "";
+      eventsSection.classList.remove("open");
       const q = searchInput.value.trim().toLowerCase();
       const all = buildFlatList();
       filteredList = all.filter(item => {
@@ -600,31 +787,184 @@
       });
     }
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getEventTimestamps(event) {
+      const [year, month, day] = String(event.date || "").split("-").map(Number);
+      const [startHour, startMinute] = String(event.startTime || "00:00").split(":").map(Number);
+      const [endHour, endMinute] = String(event.endTime || "23:59").split(":").map(Number);
+      const start = new Date(year, (month || 1) - 1, day || 1, startHour || 0, startMinute || 0);
+      let end = new Date(year, (month || 1) - 1, day || 1, endHour || 0, endMinute || 0);
+      if (end <= start) end = new Date(end.getTime() + 24 * 60 * 60 * 1000);
+      return { start, end, expire: end.getTime() + 30 * 60 * 1000 };
+    }
+
+    function getEventStatus(event, now = Date.now()) {
+      const { start, end } = getEventTimestamps(event);
+      if (now >= end.getTime()) return "finalizado";
+      if (now < start.getTime()) return "proximamente";
+      return "envivo";
+    }
+
+    function normalizeEvents(raw) {
+      if (!Array.isArray(raw)) return [];
+      const now = Date.now();
+      return raw.map((event, index) => {
+        const signals = Array.isArray(event.signals)
+          ? event.signals.map((signal, signalIndex) => {
+              if (typeof signal === "string") {
+                return /^https?:\/\//i.test(signal) ? { label: `Señal ${signalIndex + 1}`, url: signal } : null;
+              }
+              return signal && typeof signal.url === "string" && /^https?:\/\//i.test(signal.url)
+                ? { label: signal.label || `Señal ${signalIndex + 1}`, url: signal.url }
+                : null;
+            }).filter(Boolean)
+          : [];
+        const team1 = String(event.team1 || "").trim();
+        const team2 = String(event.team2 || "").trim();
+        return {
+          id: String(event.id || `evento-${index}`),
+          team1: team1 || "Local",
+          team2: team2 || "Visitante",
+          competition: String(event.competition || "Deportes en vivo").trim(),
+          date: String(event.date || ""),
+          startTime: String(event.startTime || "00:00"),
+          endTime: String(event.endTime || "23:59"),
+          signals
+        };
+      }).filter(event => event.signals.length && now < getEventTimestamps(event).expire);
+    }
+
+    async function syncEvents(manual = false) {
+      try {
+        const response = await fetch(`${EVENTS_URL}?_=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        const list = Array.isArray(json) ? json : (Array.isArray(json.events) ? json.events : null);
+        if (!list) throw new Error("JSON sin arreglo de eventos");
+        eventData = normalizeEvents(list);
+        eventsSyncBadge.textContent = `Sincronizado • ${eventData.length}`;
+        renderEvents();
+        if (manual) syncEventsBtn.textContent = "✓ Actualizado";
+      } catch (_) {
+        eventsSyncBadge.textContent = eventData.length ? `Respaldo local • ${eventData.length}` : "Sin eventos disponibles";
+        if (manual) syncEventsBtn.textContent = "↻ Reintentar";
+      } finally {
+        if (manual) {
+          setTimeout(() => { syncEventsBtn.textContent = "↻ Actualizar"; }, 1800);
+        }
+      }
+    }
+
+    function renderEvents() {
+      const q = searchInput.value.trim().toLowerCase();
+      const now = Date.now();
+      let events = eventData.map(event => ({ event, status: getEventStatus(event, now) }));
+
+      if (activeEventFilter !== "todos") {
+        events = events.filter(item => item.status === activeEventFilter);
+      }
+      if (q) {
+        events = events.filter(({ event }) =>
+          `${event.team1} ${event.team2} ${event.competition}`.toLowerCase().includes(q)
+        );
+      }
+      events.sort((a, b) => {
+        const rank = { envivo: 0, proximamente: 1, finalizado: 2 };
+        return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
+      });
+
+      if (!events.length) {
+        eventsGrid.innerHTML = `<div class="empty">No hay eventos en este filtro.</div>`;
+        return;
+      }
+
+      eventsGrid.innerHTML = events.map(({ event, status }) => {
+        const eventIndex = eventData.indexOf(event);
+        const statusText = status === "envivo" ? "EN VIVO" : status === "finalizado" ? "FINALIZADO" : "PRÓXIMAMENTE";
+        const signals = event.signals.map((signal, signalIndex) =>
+          `<button class="signal-btn" type="button" onclick="event.stopPropagation(); openEventSignal(${eventIndex}, ${signalIndex})">${escapeHtml(signal.label)}</button>`
+        ).join("");
+        return `
+          <article class="event-card" tabindex="0" onclick="openEventSignal(${eventIndex}, 0)" onkeydown="if(event.key === 'Enter') openEventSignal(${eventIndex}, 0)">
+            <div class="event-meta">
+              <span class="event-info">📅 ${escapeHtml(event.date)} · 🕒 ${escapeHtml(event.startTime)}</span>
+              <span class="event-status ${status === "envivo" ? "live" : status === "finalizado" ? "finished" : "upcoming"}">${statusText}</span>
+            </div>
+            <div class="event-teams">
+              <span class="event-team">${escapeHtml(event.team1)}</span>
+              <span class="event-vs">VS</span>
+              <span class="event-team">${escapeHtml(event.team2)}</span>
+            </div>
+            <div class="event-info" style="margin-bottom:10px">${escapeHtml(event.competition)}</div>
+            <div class="event-signals">${signals}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openEventSignal(eventIndex, signalIndex) {
+      const event = eventData[eventIndex];
+      if (!event?.signals?.length) return;
+      const safeIndex = Math.max(0, Math.min(signalIndex, event.signals.length - 1));
+      openDirectPlayer(
+        `${event.team1} vs ${event.team2}`,
+        `${event.competition} • ${event.signals[safeIndex].label}`,
+        event.signals[safeIndex].url
+      );
+    }
+
     function openPlayer(index) {
       if (index < 0 || index >= filteredList.length) return;
       currentIndex = index;
+      playbackMode = "channel";
       const ch = filteredList[currentIndex];
       nowPlaying.textContent = ch.name;
       nowRegion.textContent = `• ${ch.region}`;
       playerFrame.src = ch.link;
       playerOverlay.classList.add("open");
       closePlayerBtn.focus();
+      prevChBtn.disabled = false;
+      nextChBtn.disabled = false;
       try {
         localStorage.setItem(LAST_CHANNEL_KEY, JSON.stringify(ch));
         syncResumeBtn();
       } catch (_) {}
     }
 
+    function openDirectPlayer(title, region, url) {
+      if (!url) return;
+      playbackMode = "event";
+      currentIndex = -1;
+      nowPlaying.textContent = title;
+      nowRegion.textContent = `• ${region}`;
+      playerFrame.src = url;
+      playerOverlay.classList.add("open");
+      closePlayerBtn.focus();
+      prevChBtn.disabled = true;
+      nextChBtn.disabled = true;
+    }
+
     function closePlayer() {
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
+      playbackMode = "channel";
       playerOverlay.classList.remove("open");
       playerFrame.src = "about:blank";
+      prevChBtn.disabled = false;
+      nextChBtn.disabled = false;
     }
 
     function stepChannel(delta) {
-      if (!filteredList.length) return;
+      if (playbackMode === "event" || !filteredList.length) return;
       const next = (currentIndex + delta + filteredList.length) % filteredList.length;
       openPlayer(next);
     }
@@ -657,16 +997,29 @@
         if (foundIdx >= 0) {
           openPlayer(foundIdx);
         } else {
+          playbackMode = "channel";
           nowPlaying.textContent = saved.name;
           nowRegion.textContent = `• ${saved.region || "GUARDADO"}`;
           playerFrame.src = saved.link;
           playerOverlay.classList.add("open");
+          prevChBtn.disabled = false;
+          nextChBtn.disabled = false;
         }
       } catch (_) {}
     });
 
     searchInput.addEventListener("input", renderGrid);
     refreshBtn.addEventListener("click", fetchRemote);
+    syncEventsBtn.addEventListener("click", () => syncEvents(true));
+    eventFilters.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-event-filter]");
+      if (!button) return;
+      activeEventFilter = button.dataset.eventFilter;
+      eventFilters.querySelectorAll("[data-event-filter]").forEach(filterButton => {
+        filterButton.classList.toggle("active", filterButton === button);
+      });
+      renderEvents();
+    });
     closePlayerBtn.addEventListener("click", closePlayer);
     prevChBtn.addEventListener("click", () => stepChannel(-1));
     nextChBtn.addEventListener("click", () => stepChannel(1));
@@ -693,6 +1046,8 @@
     renderCategories();
     renderGrid();
     syncResumeBtn();
+    syncEvents();
+    setInterval(syncEvents, 30000);
   </script>
 </body>
 </html>
