@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>JUNIOR SPORTS</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-hover: #1e2636;
+      --accent: #00d4ff;
+      --accent-glow: rgba(0, 212, 255, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #232c3d;
+      --ok: #22c55e;
+      --off: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #061018;
+      background: var(--accent);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      max-width: 520px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"] {
+      flex: 1;
+      min-width: 160px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="search"]:focus,
+    .btn:focus,
+    .cat-btn:focus,
+    .card:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn.accent {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+
+    .cat-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
+    }
+
+    main {
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      color: var(--text);
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .card:hover,
+    .card:focus {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card-region {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    .card-name {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .card-status {
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      margin-top: auto;
+    }
+
+    .card-status .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .card-status.inactivo .dot {
+      background: var(--off);
+    }
+
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000;
+      display: none;
+      flex-direction: column;
+    }
+
+    .player-overlay.open {
+      display: flex;
+    }
+
+    .player-bar {
+      background: rgba(11, 14, 20, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .player-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-title span {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-frame-wrap {
+      flex: 1;
+      position: relative;
+      background: #000;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 12px 14px; }
+      .categories { padding: 10px 14px; }
+      main { padding: 14px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="7" fill="#00d4ff" fill-opacity="0.16" stroke="#00d4ff" stroke-width="1.5"/>
+        <path d="M11 8.5L20 14L11 19.5V8.5Z" fill="#00d4ff"/>
+      </svg>
+      <span>JUNIOR SPORTS</span>
+      <span class="brand-badge">LIVE</span>
+    </div>
+    <div class="controls">
+      <button class="btn accent" id="resumeBtn" style="display:none;">▶ Último canal</button>
+      <input type="search" id="searchInput" placeholder="Buscar canal (ej. ESPN, Win, Fox)..." aria-label="Buscar canal" />
+      <button class="btn" id="refreshBtn" title="Actualizar desde tvf90.com">↻ Actualizar</button>
+    </div>
+  </header>
+
+  <nav class="categories" id="categories" aria-label="Regiones"></nav>
+
+  <main>
+    <div class="status-bar">
+      <span id="countText">Cargando canales...</span>
+      <span id="sourceText">Lista local integrada</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true">
+    <div class="player-bar">
+      <div class="player-title">
+        <strong id="nowPlaying">Canal</strong>
+        <span id="nowRegion"></span>
+      </div>
+      <div class="player-actions">
+        <button class="btn" id="prevChBtn" title="Canal anterior (Flecha izq / arriba)">◀ Anterior</button>
+        <button class="btn" id="nextChBtn" title="Siguiente canal (Flecha der / abajo)">Siguiente ▶</button>
+        <button class="btn" id="fsBtn" title="Pantalla completa">⛶ Fullscreen</button>
+        <button class="btn" id="closePlayerBtn" title="Cerrar (Esc)">✕ Cerrar</button>
+      </div>
+    </div>
+    <div class="player-frame-wrap" id="frameWrap">
+      <iframe
+        id="playerFrame"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </div>
+  </div>
+
+  <script>
+    // Manifest PWA ligero sin archivo externo obligatorio
+    (() => {
+      const manifest = {
+        name: "JUNIOR SPORTS",
+        short_name: "JUNIOR SPORT",
+        display: "standalone",
+        background_color: "#0b0e14",
+        theme_color: "#0b0e14"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const REMOTE_URL = "https://tvf90.com/status.json";
+    const LAST_CHANNEL_KEY = "junior_sports_last_channel";
+
+    const FALLBACK_DATA = {
+      "LATINOAMERICA": [
+        { "Canal": "ESPN", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn" },
+        { "Canal": "ESPN 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn2" },
+        { "Canal": "ESPN 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn3" },
+        { "Canal": "ESPN 4", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn4" },
+        { "Canal": "ESPN 5", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn5" },
+        { "Canal": "ESPN 6", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn6" },
+        { "Canal": "ESPN 7", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn7" },
+        { "Canal": "DSports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dsports" },
+        { "Canal": "DSports 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dsports2" },
+        { "Canal": "DSports Plus", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dsportsplus" },
+        { "Canal": "GOLTV", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=goltv" },
+        { "Canal": "VTV Plus", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=vtvplus" },
+        { "Canal": "ECDF LigaPro (eventos)", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=ecdf_ligapro" }
+      ],
+      "COLOMBIA": [
+        { "Canal": "Win Sports Plus", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=winsportsplus" },
+        { "Canal": "Win Sports plus (2)", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=winsports2" },
+        { "Canal": "Win Sports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=winsports" }
+      ],
+      "ARGENTINA": [
+        { "Canal": "Fox Sports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports" },
+        { "Canal": "Fox Sports 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports2" },
+        { "Canal": "Fox Sports 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports3" },
+        { "Canal": "TNT Sports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tntsports" },
+        { "Canal": "ESPN Premium", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espnpremium" },
+        { "Canal": "TyC Sports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tycsports" },
+        { "Canal": "TyC Sports Internacional (USA)", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tycinternacional" },
+        { "Canal": "Telefe", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=telefe" },
+        { "Canal": "TV Pública", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tvpublica" }
+      ],
+      "PERÚ": [
+        { "Canal": "GOLPERU", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=golperu" },
+        { "Canal": "Liga1 MAX", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=liga1max" },
+        { "Canal": "Movistar Deportes", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=movistar" }
+      ],
+      "CHILE": [
+        { "Canal": "TNT Sports Chile", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eventos13" }
+      ],
+      "MÉXICO": [
+        { "Canal": "Fox Sports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsportsmx" },
+        { "Canal": "Fox Sports 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports2mx" },
+        { "Canal": "Fox Sports 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports3mx" },
+        { "Canal": "Fox Sports Premium", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsportspremium" },
+        { "Canal": "TUDN", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tudn_mx" },
+        { "Canal": "ESPN", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espnmx" },
+        { "Canal": "ESPN 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn2mx" },
+        { "Canal": "ESPN 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn3mx" },
+        { "Canal": "ESPN 4", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn4mx" },
+        { "Canal": "Caliente TV", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=calientetv" },
+        { "Canal": "Azteca 7", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=azteca7" },
+        { "Canal": "Canal 5", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=canal5" },
+        { "Canal": "TVC Deportes", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tvc_deportes" },
+        { "Canal": "Azteca Deportes", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=azteca_deportes" },
+        { "Canal": "Hisports", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=hisports" },
+        { "Canal": "Sky Sports LaLiga", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_sports_laliga" },
+        { "Canal": "Sky Sports Bundesliga", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_bundesliga_mx" }
+      ],
+      "USA": [
+        { "Canal": "Fox Deportes", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxdeportes" },
+        { "Canal": "ESPN Deportes", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espndeportes" },
+        { "Canal": "TUDN", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=tudn" },
+        { "Canal": "Univisión", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=univision" },
+        { "Canal": "Fox Sports 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports1_usa" },
+        { "Canal": "Fox Sports 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=foxsports2_usa" },
+        { "Canal": "Universo", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=universo" },
+        { "Canal": "BeIN Sports Español", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=beinsportes" },
+        { "Canal": "Unimás", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=unimas" },
+        { "Canal": "BeIN Sports Xtra Español", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=beinsport_xtra_espanol" },
+        { "Canal": "ESPN", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn_usa" },
+        { "Canal": "ESPN2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn2_usa" },
+        { "Canal": "ESPN U", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espnu" },
+        { "Canal": "CBS Sports Network", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=cbs_sports_network" },
+        { "Canal": "USAnetwork", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=usanetwork" },
+        { "Canal": "Telemundo", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=telemundo" }
+      ],
+      "BRASIL": [
+        { "Canal": "Premiere 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere1" },
+        { "Canal": "Premiere 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere2" },
+        { "Canal": "Premiere 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere3" },
+        { "Canal": "Premiere 4", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere4" },
+        { "Canal": "Premiere 5", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere5" },
+        { "Canal": "Premiere 6", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere6" },
+        { "Canal": "Premiere 7", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere7" },
+        { "Canal": "Premiere 8", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=premiere8" },
+        { "Canal": "Sportv", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sportv" },
+        { "Canal": "Sportv 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sportv2" },
+        { "Canal": "Sportv 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sportv3" }
+      ],
+      "ESPAÑA": [
+        { "Canal": "DAZN 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn1" },
+        { "Canal": "DAZN 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn2" },
+        { "Canal": "DAZN 3 (eventos)", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn3" },
+        { "Canal": "DAZN 4 (eventos)", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn4" },
+        { "Canal": "DAZN LaLiga", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn_laliga" },
+        { "Canal": "La 1 TVE", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=la1tve" },
+        { "Canal": "Liga de Campeones 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=ligadecampeones1" },
+        { "Canal": "Liga de Campeones 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=ligadecampeones2" },
+        { "Canal": "Liga de Campeones 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=ligadecampeones3" },
+        { "Canal": "M+ LaLiga TV", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=m_laligatv" },
+        { "Canal": "LaLigaTV BAR", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=laligatvbar" }
+      ],
+      "PORTUGAL": [
+        { "Canal": "Sport TV 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sporttv1" },
+        { "Canal": "Sport TV 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sporttv2" },
+        { "Canal": "Sport TV 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sporttv3" },
+        { "Canal": "Sport TV 4", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sporttv4" },
+        { "Canal": "Sport TV 5", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sporttv5" },
+        { "Canal": "Sport TV 6", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sporttv6" },
+        { "Canal": "Canal 11", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=canal11_pt" },
+        { "Canal": "Dazn Eleven 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eleven1_pt" },
+        { "Canal": "Dazn Eleven 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eleven2_pt" },
+        { "Canal": "Dazn Eleven 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eleven3_pt" },
+        { "Canal": "Dazn Eleven 4", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eleven4_pt" },
+        { "Canal": "Dazn Eleven 5", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eleven5_pt" },
+        { "Canal": "Dazn Eleven 6", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=eleven6_pt" }
+      ],
+      "MUNDO": [
+        { "Canal": "Sky Bundesliga 1", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_bundesliga1" },
+        { "Canal": "Sky Bundesliga 2", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_bundesliga2" },
+        { "Canal": "Sky Bundesliga 3", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_bundesliga3" },
+        { "Canal": "Sky Bundesliga 4", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_bundesliga4" },
+        { "Canal": "Sky Bundesliga 5", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=sky_bundesliga5" },
+        { "Canal": "DAZN 1 DE", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn1_de" },
+        { "Canal": "DAZN 2 DE", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=dazn2_de" },
+        { "Canal": "ESPN 1 NL", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn1_nl" },
+        { "Canal": "ESPN 2 NL", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn2_nl" },
+        { "Canal": "ESPN 3 NL", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=espn3_nl" },
+        { "Canal": "Dazn Eleven Pro 1 BE", "Estado": "Activo", "Link": "https://tvf90.com/online.php?stream=elevenpro1_be" }
+      ]
+    };
+
+    let rawData = FALLBACK_DATA;
+    let activeRegion = "TODOS";
+    let filteredList = [];
+    let currentIndex = -1;
+
+    const categoriesEl = document.getElementById("categories");
+    const gridEl = document.getElementById("grid");
+    const searchInput = document.getElementById("searchInput");
+    const countText = document.getElementById("countText");
+    const sourceText = document.getElementById("sourceText");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+
+    const playerOverlay = document.getElementById("playerOverlay");
+    const playerFrame = document.getElementById("playerFrame");
+    const frameWrap = document.getElementById("frameWrap");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const nowRegion = document.getElementById("nowRegion");
+    const closePlayerBtn = document.getElementById("closePlayerBtn");
+    const prevChBtn = document.getElementById("prevChBtn");
+    const nextChBtn = document.getElementById("nextChBtn");
+    const fsBtn = document.getElementById("fsBtn");
+
+    function buildFlatList() {
+      const list = [];
+      Object.entries(rawData).forEach(([region, channels]) => {
+        if (!Array.isArray(channels)) return;
+        channels.forEach(ch => {
+          list.push({
+            region,
+            name: ch.Canal || "Sin nombre",
+            status: ch.Estado || "Desconocido",
+            link: ch.Link || ""
+          });
+        });
+      });
+      return list;
+    }
+
+    function syncResumeBtn() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LAST_CHANNEL_KEY) || "null");
+        if (saved && saved.link) {
+          resumeBtn.style.display = "inline-block";
+          resumeBtn.textContent = `▶ ${saved.name}`;
+        } else {
+          resumeBtn.style.display = "none";
+        }
+      } catch (_) {}
+    }
+
+    function renderCategories() {
+      const regions = ["TODOS", ...Object.keys(rawData)];
+      categoriesEl.innerHTML = "";
+      regions.forEach(region => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (region === activeRegion ? " active" : "");
+        btn.textContent = region;
+        btn.onclick = () => {
+          activeRegion = region;
+          renderCategories();
+          renderGrid();
+        };
+        categoriesEl.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const q = searchInput.value.trim().toLowerCase();
+      const all = buildFlatList();
+      filteredList = all.filter(item => {
+        const matchRegion = activeRegion === "TODOS" || item.region === activeRegion;
+        const matchQuery = !q || item.name.toLowerCase().includes(q) || item.region.toLowerCase().includes(q);
+        return matchRegion && matchQuery;
+      });
+
+      countText.textContent = `${filteredList.length} ${filteredList.length === 1 ? "canal" : "canales"}`;
+      gridEl.innerHTML = "";
+
+      if (!filteredList.length) {
+        gridEl.innerHTML = `<div class="empty">No se encontraron canales con ese filtro.</div>`;
+        return;
+      }
+
+      filteredList.forEach((ch, idx) => {
+        const card = document.createElement("button");
+        card.className = "card";
+        card.tabIndex = 0;
+        const isInactive = ch.status.toLowerCase() !== "activo";
+        card.innerHTML = `
+          <div class="card-region">${ch.region}</div>
+          <div class="card-name">${ch.name}</div>
+          <div class="card-status ${isInactive ? "inactivo" : ""}">
+            <span class="dot"></span>${ch.status}
+          </div>
+        `;
+        card.onclick = () => openPlayer(idx);
+        gridEl.appendChild(card);
+      });
+    }
+
+    function openPlayer(index) {
+      if (index < 0 || index >= filteredList.length) return;
+      currentIndex = index;
+      const ch = filteredList[currentIndex];
+      nowPlaying.textContent = ch.name;
+      nowRegion.textContent = `• ${ch.region}`;
+      playerFrame.src = ch.link;
+      playerOverlay.classList.add("open");
+      closePlayerBtn.focus();
+      try {
+        localStorage.setItem(LAST_CHANNEL_KEY, JSON.stringify(ch));
+        syncResumeBtn();
+      } catch (_) {}
+    }
+
+    function closePlayer() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      playerOverlay.classList.remove("open");
+      playerFrame.src = "about:blank";
+    }
+
+    function stepChannel(delta) {
+      if (!filteredList.length) return;
+      const next = (currentIndex + delta + filteredList.length) % filteredList.length;
+      openPlayer(next);
+    }
+
+    async function fetchRemote() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Actualizando...";
+      try {
+        const res = await fetch(`${REMOTE_URL}?_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        rawData = json;
+        sourceText.textContent = "Actualizado desde tvf90.com";
+        renderCategories();
+        renderGrid();
+      } catch (err) {
+        sourceText.textContent = "CORS bloqueado o sin red (usando lista local)";
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ Actualizar";
+      }
+    }
+
+    resumeBtn.addEventListener("click", () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LAST_CHANNEL_KEY) || "null");
+        if (!saved?.link) return;
+        filteredList = buildFlatList();
+        const foundIdx = filteredList.findIndex(c => c.link === saved.link);
+        if (foundIdx >= 0) {
+          openPlayer(foundIdx);
+        } else {
+          nowPlaying.textContent = saved.name;
+          nowRegion.textContent = `• ${saved.region || "GUARDADO"}`;
+          playerFrame.src = saved.link;
+          playerOverlay.classList.add("open");
+        }
+      } catch (_) {}
+    });
+
+    searchInput.addEventListener("input", renderGrid);
+    refreshBtn.addEventListener("click", fetchRemote);
+    closePlayerBtn.addEventListener("click", closePlayer);
+    prevChBtn.addEventListener("click", () => stepChannel(-1));
+    nextChBtn.addEventListener("click", () => stepChannel(1));
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        frameWrap.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!playerOverlay.classList.contains("open")) return;
+      if (e.key === "Escape" || e.key === "Backspace") {
+        e.preventDefault();
+        closePlayer();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
+        stepChannel(1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+        stepChannel(-1);
+      }
+    });
+
+    renderCategories();
+    renderGrid();
+    syncResumeBtn();
+  </script>
+</body>
+</html>
