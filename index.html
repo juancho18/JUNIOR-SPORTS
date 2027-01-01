@@ -855,7 +855,11 @@
     })();
 
     const REMOTE_URL = "https://tvf90.com/status.json";
-    const EVENTS_URL = "https://raw.githubusercontent.com/juancho18/JUNIOR-PLAY/main/eventos.json";
+    const EVENTS_URLS = [
+      "https://la18tv.su/eventos/json/agenda123.json",
+      "https://raw.githubusercontent.com/juancho18/JUNIOR-PLAY/main/eventos.json",
+      "./eventos.json"
+    ];
     const LAST_CHANNEL_KEY = "junior_sports_last_channel";
     const FAVORITES_KEY = "junior_sports_favorites";
 
@@ -1246,23 +1250,29 @@
     }
 
     async function syncEvents(manual = false) {
-      try {
-        const response = await fetch(`${EVENTS_URL}?_=${Date.now()}`, { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const json = await response.json();
-        const list = Array.isArray(json) ? json : (Array.isArray(json.events) ? json.events : null);
-        if (!list) throw new Error("JSON sin arreglo de eventos");
-        eventData = normalizeEvents(list);
-        eventsSyncBadge.textContent = `Sincronizado • ${eventData.length}`;
-        renderEvents();
-        if (manual) syncEventsBtn.textContent = "✓ Actualizado";
-      } catch (_) {
+      let loaded = false;
+      for (const eventsUrl of EVENTS_URLS) {
+        try {
+          const separator = eventsUrl.includes("?") ? "&" : "?";
+          const response = await fetch(`${eventsUrl}${separator}_=${Date.now()}`, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const json = await response.json();
+          const list = Array.isArray(json) ? json : (Array.isArray(json.events) ? json.events : null);
+          if (!list) throw new Error("JSON sin arreglo de eventos");
+          eventData = normalizeEvents(list);
+          eventsSyncBadge.textContent = `Sincronizado • ${eventData.length}`;
+          renderEvents();
+          if (manual) syncEventsBtn.textContent = "✓ Actualizado";
+          loaded = true;
+          break;
+        } catch (_) {}
+      }
+      if (!loaded) {
         eventsSyncBadge.textContent = eventData.length ? `Respaldo • ${eventData.length}` : "Sin eventos";
         if (manual) syncEventsBtn.textContent = "↻ Reintentar";
-      } finally {
-        if (manual) {
-          setTimeout(() => { syncEventsBtn.textContent = "↻ Actualizar"; }, 1800);
-        }
+      }
+      if (manual) {
+        setTimeout(() => { syncEventsBtn.textContent = "↻ Actualizar"; }, 1800);
       }
     }
 
